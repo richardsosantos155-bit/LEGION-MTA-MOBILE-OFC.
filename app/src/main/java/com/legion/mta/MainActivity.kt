@@ -7,262 +7,238 @@ import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.view.Gravity
+import android.view.View
 import android.widget.*
 
 class MainActivity : Activity() {
 
-    private val red = Color.rgb(245, 25, 48)
-    private val dark = Color.rgb(12, 12, 16)
-    private val card = Color.rgb(27, 27, 34)
+    private val red = Color.rgb(235, 25, 50)
+    private val bg = Color.rgb(10, 10, 14)
+    private val panel = Color.rgb(25, 25, 32)
     private lateinit var content: LinearLayout
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        showHome()
+        home()
     }
 
-    private fun makeText(
+    private fun shape(color: Int, radius: Float = 20f) =
+        GradientDrawable().apply {
+            setColor(color)
+            cornerRadius = radius
+        }
+
+    private fun text(
         value: String,
         size: Float,
-        color: Int
+        color: Int,
+        bold: Boolean = false
     ) = TextView(this).apply {
         text = value
         textSize = size
         setTextColor(color)
+        if (bold) setTypeface(null, Typeface.BOLD)
         setPadding(8, 8, 8, 8)
     }
 
-    private fun makeButton(
-        value: String,
-        action: () -> Unit
-    ) = Button(this).apply {
-        text = value
-        isAllCaps = false
-        setTextColor(Color.WHITE)
-        setBackgroundTintList(
-            android.content.res.ColorStateList.valueOf(red)
-        )
-        setOnClickListener { action() }
-    }
+    private fun button(value: String, action: () -> Unit) =
+        Button(this).apply {
+            text = value
+            isAllCaps = false
+            setTextColor(Color.WHITE)
+            backgroundTintList =
+                android.content.res.ColorStateList.valueOf(red)
+            setOnClickListener { action() }
+        }
 
-    private fun makeRoot(): LinearLayout {
+    private fun root(): LinearLayout {
         return LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(16, 18, 16, 12)
-            setBackgroundColor(dark)
+            setPadding(16, 16, 16, 12)
+            setBackgroundColor(bg)
         }
     }
 
-    private fun addCard(title: String, description: String) {
+    private fun card(title: String, description: String) {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(14, 12, 14, 12)
-
-            background = GradientDrawable().apply {
-                setColor(card)
-                cornerRadius = 22f
-            }
+            background = shape(panel)
         }
 
-        val heading = makeText(title, 18f, red)
-        heading.setTypeface(null, Typeface.BOLD)
-
-        box.addView(heading)
-        box.addView(makeText(description, 13f, Color.LTGRAY))
+        box.addView(text(title, 17f, red, true))
+        box.addView(text(description, 13f, Color.LTGRAY))
 
         val params = LinearLayout.LayoutParams(-1, -2)
         params.bottomMargin = 12
         content.addView(box, params)
     }
 
-    private fun addAction(
+    private fun actionCard(
         title: String,
         description: String,
         action: () -> Unit
     ) {
         val box = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(12, 8, 12, 8)
-
-            background = GradientDrawable().apply {
-                setColor(card)
-                cornerRadius = 18f
-            }
+            setPadding(12, 10, 12, 10)
+            background = shape(panel)
         }
 
-        box.addView(makeText(title, 17f, red))
-        box.addView(makeText(description, 12f, Color.LTGRAY))
-        box.addView(makeButton("ABRIR", action))
+        box.addView(text(title, 17f, Color.WHITE, true))
+        box.addView(text(description, 12f, Color.LTGRAY))
+        box.addView(button("ABRIR", action))
 
         val params = LinearLayout.LayoutParams(-1, -2)
         params.bottomMargin = 10
         content.addView(box, params)
     }
 
-    private fun showPage(title: String) {
-        val root = makeRoot()
+    private fun page(title: String) {
+        val layout = root()
 
-        val header = makeText("LEGION", 28f, red)
+        val header = text("LEGION", 28f, red, true)
         header.gravity = Gravity.CENTER
-        header.setTypeface(null, Typeface.BOLD)
-        root.addView(header)
+        layout.addView(header)
 
-        root.addView(makeText(title, 20f, Color.WHITE))
+        layout.addView(text(title, 20f, Color.WHITE, true))
 
         val scroll = ScrollView(this)
-
         content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
         }
 
         scroll.addView(content)
-        root.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
+        layout.addView(scroll, LinearLayout.LayoutParams(-1, 0, 1f))
 
-        root.addView(makeButton("VOLTAR AO INÍCIO") {
-            showHome()
-        })
-
-        setContentView(root)
+        layout.addView(button("VOLTAR") { home() })
+        setContentView(layout)
     }
 
-    private fun showHome() {
-        showPage("PAINEL PRINCIPAL")
+    private fun home() {
+        page("PAINEL PRINCIPAL")
 
-        addCard(
-            "BEM-VINDO AO LEGION",
-            "Painel auxiliar para MTA Mobile."
+        card(
+            "LEGION MTA MOBILE",
+            "Central mobile de personalização e informações."
         )
 
-        addCard(
+        card(
             "STATUS",
-            "Aplicativo iniciado corretamente."
+            "Aplicativo iniciado."
         )
 
-        addAction("PERSONAGEM", "Preferências visuais") {
-            showCharacter()
+        actionCard("PERSONAGEM", "Preferências de aparência") {
+            character()
         }
 
-        addAction("VEÍCULOS", "Preferências de veículos") {
-            showVehicles()
+        actionCard("VEÍCULOS", "Personalização visual") {
+            vehicles()
         }
 
-        addAction("CÂMERA", "Modos autorizados") {
-            showCamera()
+        actionCard("CÂMERA", "Configurações de câmera autorizadas") {
+            camera()
         }
 
-        addAction("JOGADORES", "Informações do servidor") {
-            showPlayers()
+        actionCard("JOGADORES", "Lista fornecida pelo servidor") {
+            players()
         }
 
-        addAction("ALERTAS", "Notificações e sons") {
-            showAlerts()
+        actionCard("ALERTAS", "Notificações autorizadas") {
+            alerts()
         }
 
-        addAction("MODO VOO", "Recurso autorizado pelo servidor") {
-            showFlight()
+        actionCard("MODO VOO", "Disponível em servidores autorizados") {
+            flight()
         }
 
-        addAction("OTIMIZAÇÃO", "Monitoramento do celular") {
-            showOptimization()
+        actionCard("OTIMIZAÇÃO", "Limpeza do cache do aplicativo") {
+            optimization()
         }
 
-        addAction("CONFIGURAÇÕES", "Personalize o aplicativo") {
-            showSettings()
+        actionCard("CONFIGURAÇÕES", "Personalize o LEGION") {
+            settings()
         }
     }
 
-    private fun showCharacter() {
-        showPage("PERSONAGEM")
-        addCard(
+    private fun character() {
+        page("PERSONAGEM")
+        card(
             "PERSONALIZAÇÃO",
-            "Preferências de aparência permitidas pelo servidor."
+            "Preferências de aparência disponibilizadas pelo servidor."
         )
     }
 
-    private fun showVehicles() {
-        showPage("VEÍCULOS")
-        addCard(
-            "PREFERÊNCIAS",
-            "Organize suas preferências visuais de veículos."
+    private fun vehicles() {
+        page("VEÍCULOS")
+        card(
+            "VEÍCULOS",
+            "Preferências visuais e informações do veículo."
         )
     }
 
-    private fun showCamera() {
-        showPage("CÂMERA")
-        addCard(
-            "MODOS DE CÂMERA",
-            "Configurações disponíveis conforme as permissões do servidor."
+    private fun camera() {
+        page("CÂMERA")
+        card(
+            "CÂMERA",
+            "Configurações permitidas pelo servidor."
         )
     }
 
-    private fun showPlayers() {
-        showPage("JOGADORES")
-        addCard(
+    private fun players() {
+        page("JOGADORES")
+        card(
             "LISTA DE JOGADORES",
-            "Aguardando integração com o recurso autorizado do servidor MTA."
+            "Aguardando conexão com o recurso autorizado do servidor MTA."
         )
     }
 
-    private fun showAlerts() {
-        showPage("ALERTAS")
-        addCard(
+    private fun alerts() {
+        page("ALERTAS")
+        card(
             "NOTIFICAÇÕES",
-            "Avisos disponibilizados oficialmente pelo servidor."
+            "Avisos enviados pelo servidor."
         )
     }
 
-    private fun showFlight() {
-        showPage("MODO VOO")
-        addCard(
-            "CONTROLE DE VOO",
-            "Disponível somente quando autorizado pelo servidor."
+    private fun flight() {
+        page("MODO VOO")
+        card(
+            "MODO VOO",
+            "Este recurso depende de autorização e implementação no servidor."
         )
     }
 
-    private fun showOptimization() {
-        showPage("OTIMIZAÇÃO")
+    private fun optimization() {
+        page("OTIMIZAÇÃO")
 
-        addCard(
-            "ARMAZENAMENTO",
-            "Espaço ocupado pelo aplicativo."
+        card(
+            "LIMPEZA",
+            "Apague arquivos temporários do próprio LEGION."
         )
 
-        val button = makeButton("LIMPAR CACHE DO LEGION") {
-            try {
-                cacheDir.listFiles()?.forEach { it.deleteRecursively() }
-                Toast.makeText(
-                    this,
-                    "Cache do LEGION limpo!",
-                    Toast.LENGTH_SHORT
-                ).show()
-            } catch (e: Exception) {
-                Toast.makeText(
-                    this,
-                    "Não foi possível limpar o cache.",
-                    Toast.LENGTH_SHORT
-                ).show()
-            }
-        }
+        content.addView(button("LIMPAR CACHE") {
+            val sucesso = cacheDir.listFiles()?.all {
+                it.deleteRecursively()
+            } ?: true
 
-        content.addView(button)
+            Toast.makeText(
+                this,
+                if (sucesso) "Cache limpo!" else "Não foi possível limpar.",
+                Toast.LENGTH_SHORT
+            ).show()
+        })
     }
 
-    private fun showSettings() {
-        showPage("CONFIGURAÇÕES")
+    private fun settings() {
+        page("CONFIGURAÇÕES")
 
-        addCard(
-            "VERSÃO",
-            "LEGION 2.0"
-        )
-
-        addCard(
-            "DISPOSITIVO",
-            "Interface preparada para Android."
-        )
-
-        addCard(
-            "INFORMAÇÃO",
-            "A integração com o MTA depende de um recurso autorizado no servidor."
+        card("VERSÃO", "LEGION MOBILE 3.0")
+        card("TEMA", "Preto e vermelho neon")
+        card("DISPOSITIVO", "Interface Android")
+        card(
+            "INTEGRAÇÃO",
+            "A conexão com o MTA depende de um recurso autorizado no servidor."
         )
     }
 }
